@@ -162,6 +162,7 @@ Team 5 – Bikol Translator NMT
 https://github.com/tusirochelle/Team-5-Bikol-Translator-NMT
 
 Model Adapter Release:
+
 https://github.com/tusirochelle/Team-5-Bikol-Translator-NMT/releases/tag/v1.0.0
 
 
