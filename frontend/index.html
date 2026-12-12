@@ -1,0 +1,502 @@
+from pathlib import Path
+
+FRONTEND = Path("phase3_app/frontend")
+FRONTEND.mkdir(parents=True, exist_ok=True)
+
+html_code = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bikol Dialect Translator</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<main class="container">
+
+  <header>
+    <h1>🌐 Bikol Dialect Translator</h1>
+    <p>English to Bato and Caramoran</p>
+  </header>
+
+  <section class="panel">
+
+    <div class="language-row">
+      <div>
+        <label>Source Language</label>
+        <div class="language-box">English</div>
+      </div>
+
+      <div>
+        <label for="dialect">Target Dialect</label>
+        <select id="dialect">
+          <option value="Bato">Bato</option>
+          <option value="Caramoran">Caramoran</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="sourceText">Enter English Text</label>
+    <textarea id="sourceText" maxlength="5000"
+      placeholder="Type your English sentence here..."></textarea>
+
+    <div class="counter" id="counter">0/5000 characters</div>
+
+    <button id="translateBtn">Translate</button>
+    <p id="status" role="status"></p>
+
+  </section>
+
+  <section class="panel result-panel">
+
+    <label for="translatedText">Translation Result</label>
+
+    <textarea id="translatedText" readonly
+      placeholder="Your translation will appear here..."></textarea>
+
+    <div class="actions">
+      <button class="copy-btn" id="copyBtn">📋 Copy Translation</button>
+      <button class="clear-btn" id="clearBtn">✕ Clear</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <span>Confidence Estimate</span>
+        <strong id="confidence">Not available</strong>
+      </div>
+
+      <div class="stat-box">
+        <span>Inference Time</span>
+        <strong id="latency">—</strong>
+      </div>
+    </div>
+
+    <p class="note">
+      Confidence is an experimental token-probability estimate,
+      not a verified translation accuracy score.
+    </p>
+
+  </section>
+
+  <div class="server-status" id="serverStatus">
+    Checking backend connection...
+  </div>
+
+  <footer>
+    Low-Resource Bikol Neural Machine Translation
+  </footer>
+
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
+'''
+
+css_code = r'''
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    padding: 20px;
+    background: #f3f7f4;
+    color: #263b35;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #176b57;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #718078;
+}
+
+.panel {
+    width: 100%;
+    min-width: 0;
+    background: white;
+    padding: 28px;
+    margin-bottom: 22px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.05);
+}
+
+.language-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.language-box, select {
+    width: 100%;
+    height: 54px;
+    padding: 14px;
+    border: 1px solid #dce5df;
+    border-radius: 12px;
+    background: white;
+    font-size: 16px;
+    color: #263b35;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 190px;
+    padding: 16px;
+    margin-top: 10px;
+    border: 1px solid #dce5df;
+    border-radius: 13px;
+    resize: vertical;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background: white;
+}
+
+textarea:focus, select:focus {
+    outline: 2px solid #b7ded0;
+    border-color: #17745e;
+}
+
+.counter {
+    text-align: right;
+    color: #89958e;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+button {
+    border: none;
+    border-radius: 11px;
+    padding: 15px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#translateBtn {
+    width: 100%;
+    margin-top: 20px;
+    background: #176b57;
+    color: white;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.result-panel textarea {
+    min-height: 190px;
+    background: #f7faf8;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.copy-btn {
+    background: #e5f3ec;
+    color: #176b57;
+}
+
+.clear-btn {
+    background: #f0f1ef;
+    color: #53615a;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.stat-box {
+    background: #f1f8f4;
+    border: 1px solid #e1eee6;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stat-box span {
+    color: #6c7c73;
+    font-size: 14px;
+}
+
+.stat-box strong {
+    color: #176b57;
+    font-size: 20px;
+}
+
+.note {
+    color: #7c8981;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 15px;
+}
+
+#status {
+    min-height: 20px;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #c0392b !important;
+}
+
+.server-status {
+    text-align: center;
+    color: #65766d;
+    font-size: 13px;
+    margin: 15px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #98a49d;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        margin: 8px auto;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .language-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    textarea {
+        min-height: 150px;
+    }
+}
+'''
+
+js_code = r"""
+const API_URL = window.location.origin;
+const $ = (id) => document.getElementById(id);
+let lastTranslation = null;
+
+const requestHeaders = {
+  "Content-Type": "application/json",
+  "Accept": "application/json",
+  "ngrok-skip-browser-warning": "true"
+};
+
+function parseResponseBody(text, response) {
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    const preview = (text || "").replace(/\s+/g, " ").slice(0, 220);
+    throw new Error(
+      `Expected JSON but received HTML/text (HTTP ${response.status}). ` +
+      `Check that you opened the WEBSITE URL printed by the backend. ` +
+      `Response preview: ${preview}`
+    );
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: { ...requestHeaders, ...(options.headers || {}) }
+    });
+  } catch (error) {
+    throw new Error(
+      `Cannot reach FastAPI at ${API_URL}. Make sure the Colab server cell is running. ${error.message}`
+    );
+  }
+
+  const rawText = await response.text();
+  const data = parseResponseBody(rawText, response);
+
+  if (!response.ok) {
+    throw new Error(data.detail || data.message || `HTTP ${response.status}`);
+  }
+  return data;
+}
+
+async function checkHealth() {
+  const status = $("serverStatus");
+  status.textContent = "Checking FastAPI and adapter status...";
+  status.classList.remove("error");
+
+  try {
+    const data = await apiRequest("/api/health", { method: "GET" });
+    const adapters = data.available_adapters || [];
+    const errors = data.adapter_errors || {};
+
+    if (adapters.length === 2) {
+      status.textContent = `Backend connected · Loaded adapters: ${adapters.join(", ")} · Device: ${data.device}`;
+    } else {
+      status.textContent =
+        `Backend is running, but adapters loaded: ${adapters.join(", ") || "none"}. ` +
+        `Adapter errors: ${JSON.stringify(errors)}`;
+      status.classList.add("error");
+    }
+  } catch (error) {
+    status.textContent = `Backend connection failed: ${error.message}`;
+    status.classList.add("error");
+  }
+}
+
+$("sourceText").addEventListener("input", () => {
+  $("counter").textContent = `${$("sourceText").value.length}/5000 characters`;
+});
+
+$("translateBtn").addEventListener("click", async () => {
+  const source_text = $("sourceText").value.trim();
+  const dialect = $("dialect").value;
+  const button = $("translateBtn");
+
+  $("status").classList.remove("error");
+  if (!source_text) {
+    $("status").textContent = "Please enter an English sentence first.";
+    $("sourceText").focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Translating...";
+  $("status").textContent = `Sending your text to the ${dialect} adapter...`;
+  $("translatedText").value = "";
+  $("confidence").textContent = "—";
+  $("latency").textContent = "—";
+
+  try {
+    const data = await apiRequest("/api/v1/translate", {
+      method: "POST",
+      body: JSON.stringify({
+        source_text,
+        source_lang: "eng_Latn",
+        target_lang: "bcl_North",
+        dialect
+      })
+    });
+
+    if (data.status !== "success" || !data.translated_text) {
+      throw new Error(data.detail || "The model returned an empty translation.");
+    }
+
+    $("translatedText").value = data.translated_text;
+    $("confidence").textContent =
+      data.confidence_score == null
+        ? "Not available"
+        : `${(Number(data.confidence_score) * 100).toFixed(1)}%`;
+    $("latency").textContent =
+      data.inference_latency_ms == null
+        ? "Not available"
+        : `${data.inference_latency_ms} ms`;
+
+    lastTranslation = {
+      source_text,
+      translated_text: data.translated_text,
+      dialect,
+      source_lang: "eng_Latn",
+      target_lang: "bcl_North"
+    };
+
+    $("status").textContent = `${dialect} translation completed successfully.`;
+  } catch (error) {
+    $("status").textContent = `TRANSLATION FAILED: ${error.message}`;
+    $("status").classList.add("error");
+    console.error(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Translate";
+  }
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  const value = $("translatedText").value;
+  if (!value) {
+    $("status").textContent = "There is no translation to copy.";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(value);
+    $("status").textContent = "Translation copied.";
+  } catch (_) {
+    $("translatedText").select();
+    document.execCommand("copy");
+    $("status").textContent = "Translation copied.";
+  }
+});
+
+$("clearBtn").addEventListener("click", () => {
+  $("sourceText").value = "";
+  $("translatedText").value = "";
+  $("counter").textContent = "0/5000 characters";
+  $("confidence").textContent = "Not available";
+  $("latency").textContent = "—";
+  $("status").textContent = "";
+  $("status").classList.remove("error");
+  lastTranslation = null;
+});
+
+checkHealth();
+"""
+(FRONTEND / "index.html").write_text(html_code, encoding="utf-8")
+(FRONTEND / "style.css").write_text(css_code, encoding="utf-8")
+(FRONTEND / "script.js").write_text(js_code, encoding="utf-8")
+
+print("Frontend files created:")
+print("HTML:", (FRONTEND / "index.html").resolve())
+print("CSS:", (FRONTEND / "style.css").resolve())
+print("JavaScript:", (FRONTEND / "script.js").resolve())
+
