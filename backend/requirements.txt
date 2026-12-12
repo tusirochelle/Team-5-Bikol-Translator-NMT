@@ -1,0 +1,26 @@
+
+# API Framework
+fastapi
+uvicorn[standard]
+pydantic
+
+# NLLB Translation Model
+transformers
+sentencepiece
+safetensors
+huggingface-hub
+
+# LoRA Adapters
+peft
+accelerate
+
+# Deep Learning
+# Keep the existing Colab PyTorch installation
+# to avoid replacing its CUDA-enabled build.
+
+# Ngrok Connection
+pyngrok
+
+# Utilities
+numpy
+pandas
