@@ -1,0 +1,36 @@
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+*.token
+secrets.json
+
+# Private datasets
+data/*.xlsx
+data/*.csv
+
+# Model weights and checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+models/adapters/
+
+# Training outputs
+checkpoint-*/
+runs/
+wandb/
+
+# Database
+*.db
+*.sqlite3
+
+# Temporary files
+.ipynb_checkpoints/
+.DS_Store
